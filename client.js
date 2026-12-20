@@ -6,6 +6,7 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
 
     const PANEL_ID = "agent-company";
+    const BUNDLE_NAME = "@local/dsh-agent-company";
 
     const CSS = `
 .ac-root {
@@ -1156,13 +1157,7 @@ window.__ModuleLoader__.load({
       };
 
       const openRulePage = () => {
-        try {
-          if (panelCtx && panelCtx.layout && typeof panelCtx.layout.selectPanel === "function") {
-            panelCtx.layout.selectPanel(PANEL_ID);
-          }
-        } catch {
-          // The same page is always available from the sidebar.
-        }
+        openAgentTeamPanel();
       };
 
       const openSession = (id) => {
@@ -1223,7 +1218,7 @@ window.__ModuleLoader__.load({
             h(
               "button",
               { type: "button", className: "acp-btn acp-btn-ghost", onClick: openRulePage },
-              "打开 Agent 团队规则页",
+              "进入 Agent 团队",
             ),
           ),
           notice
@@ -1271,7 +1266,46 @@ window.__ModuleLoader__.load({
       return h(AgentCompanyUsagePanel, props);
     }
 
+    /**
+     * The header entry on the bundle's own detail page. It appears beside the
+     * page's own switch, so opening the plugin always shows a way to enter the
+     * Agent 团队 page itself.
+     */
+    function AgentCompanyDetailAction(props) {
+      const subject = props.subject;
+      if (!subject || subject.kind !== "bundle") return null;
+      if (!subject.pkg || subject.pkg.name !== BUNDLE_NAME) return null;
+      return h(
+        React.Fragment,
+        null,
+        h("style", null, USAGE_CSS),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "acp-btn acp-btn-primary",
+            onClick: openAgentTeamPanel,
+            "data-agent-company-enter": "true",
+            title: "打开 Agent 团队页面",
+          },
+          "进入 Agent 团队",
+        ),
+      );
+    }
+
     let panelCtx = null;
+
+    function openAgentTeamPanel() {
+      try {
+        if (panelCtx && panelCtx.layout && typeof panelCtx.layout.selectPanel === "function") {
+          panelCtx.layout.selectPanel(PANEL_ID);
+          return true;
+        }
+      } catch {
+        // The same page is always available from the sidebar.
+      }
+      return false;
+    }
 
     function showStartError(root, error) {
       const node = root.querySelector("[data-ac-error]");
@@ -1356,8 +1390,14 @@ window.__ModuleLoader__.load({
         );
         ctx.slots.inject("plugins.bundle.config", () =>
           ctx.slots.register(
-            { name: "plugins.bundle.config", key: "@local/dsh-agent-company" },
+            { name: "plugins.bundle.config", key: BUNDLE_NAME },
             AgentCompanyPluginPage,
+          ),
+        );
+        ctx.slots.inject("plugins.detail.actions", () =>
+          ctx.slots.register(
+            { name: "plugins.detail.actions", id: "agent-company-enter", order: 0 },
+            AgentCompanyDetailAction,
           ),
         );
       },

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Agent company: a first-generation sidebar team page, four company presets, AOS security levels, shared tasks, and context hygiene.",
+  "description": "Agent team: a first-generation sidebar team page, four company presets, AOS security levels, shared tasks, and context hygiene.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

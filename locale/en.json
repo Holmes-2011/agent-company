@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Agent company",
-    "description": "A first-generation Agent team page in the sidebar: org chart, AOS security levels, context budget, and one-click team start, with four company presets and automatic Team mode.",
+    "title": "Agent team",
+    "description": "Start a Lead session or enter the Agent team page directly from this plugin's detail page. Includes an org chart, AOS security levels, context budget, one-click team start, four company presets, and automatic Team mode.",
     "detail": "docs/DETAIL.md"
   }
 }
