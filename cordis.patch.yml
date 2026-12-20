@@ -1,4 +1,4 @@
-# Agent company bundle.
+# Agent team bundle.
 #
 # One host plugin auto-enables DSH's built-in Agent Teams mode for new root
 # sessions that use a company preset. Three agent presets form the chain:

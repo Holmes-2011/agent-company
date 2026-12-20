@@ -1,5 +1,5 @@
 /**
- * Host half of the Agent company bundle.
+ * Host half of the Agent team bundle.
  *
  * Two jobs:
  * 1. New root sessions using a company preset enable DSH's Agent Teams mode
@@ -269,7 +269,7 @@ export function apply(ctx) {
         return {
           kind: "deny",
           reason:
-            "AOS L3 system-level action: Agent company members may not change DSH itself, " +
+            "AOS L3 system-level action: Agent team members may not change DSH itself, " +
             "its permissions, schedules, or worktrees. Ask the user to do this themselves.",
         };
       }

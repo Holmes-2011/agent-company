@@ -1,4 +1,4 @@
-/* Agent company — first-generation sidebar prototype. */
+/* Agent 团队 — first-generation sidebar prototype. */
 window.__ModuleLoader__.load({
   id: "@local/dsh-agent-company",
   factory(require) {
@@ -618,7 +618,7 @@ window.__ModuleLoader__.load({
   <nav class="ac-nav" aria-label="Agent 团队原型导航">
     <div class="ac-brand">
       <span class="ac-brand-mark" aria-hidden="true">A</span>
-      Agent Company
+      Agent 团队
       <span class="ac-proto">试验品 01</span>
     </div>
     <div class="ac-navlinks">
@@ -838,7 +838,7 @@ window.__ModuleLoader__.load({
   </section>
 
   <footer class="ac-footer">
-    <span>Agent Company · Prototype 01 · DeepSeek Harness</span>
+    <span>Agent 团队 · Prototype 01 · DeepSeek Harness</span>
     <span>上下文是预算，不是仓库。</span>
   </footer>
 </div>
@@ -1107,7 +1107,7 @@ window.__ModuleLoader__.load({
 `;
 
     /**
-     * The Agent 公司 entry inside Settings → Plugins → Agent 公司. It is a real
+     * The Agent 团队 entry inside Plugins → Agent 团队. It is a real
      * usage panel, not just documentation: start a team Session, jump to the
      * rule page, or reopen a Session that currently has a team.
      */
@@ -1183,7 +1183,7 @@ window.__ModuleLoader__.load({
             h(
               "div",
               null,
-              h("div", { className: "acp-eyebrow" }, "AGENT COMPANY · 已安装"),
+              h("div", { className: "acp-eyebrow" }, "AGENT TEAM · 已安装"),
               h("h3", { className: "acp-title" }, "直接用 Agent 团队"),
               h(
                 "p",
