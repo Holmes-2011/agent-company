@@ -968,6 +968,309 @@ window.__ModuleLoader__.load({
       );
     }
 
+    const USAGE_CSS = `
+.acp {
+  margin: 18px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.25));
+  border-radius: 14px;
+  background: var(--dsw-alias-bg-layer-1, transparent);
+  color: var(--dsw-alias-label-primary, inherit);
+}
+.acp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.acp-eyebrow {
+  color: var(--dsw-alias-label-secondary, #777);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.acp-title {
+  margin: 4px 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.acp-lead {
+  max-width: 680px;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary, #777);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.acp-pill {
+  flex: none;
+  padding: 4px 9px;
+  border: 1px solid var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.25));
+  border-radius: 999px;
+  color: var(--dsw-alias-label-secondary, #777);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.acp-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+.acp-role {
+  padding: 4px 8px;
+  border: 1px solid var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.25));
+  border-radius: 7px;
+  color: var(--dsw-alias-label-secondary, #777);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.acp-role b { color: var(--dsw-alias-label-primary, inherit); font-weight: 600; }
+.acp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.acp-btn {
+  appearance: none;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.acp-btn:hover { opacity: 0.88; }
+.acp-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary, #4b7bec); outline-offset: 2px; }
+.acp-btn[disabled] { opacity: 0.5; cursor: progress; }
+.acp-btn-primary {
+  background: var(--dsw-alias-label-primary, #111);
+  color: var(--dsw-alias-bg-base, #fff);
+}
+.acp-btn-ghost {
+  background: transparent;
+  border-color: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.4));
+  color: var(--dsw-alias-label-primary, inherit);
+}
+.acp-current {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.25));
+}
+.acp-current-title { font-size: 12px; font-weight: 600; }
+.acp-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12px;
+}
+.acp-row-title {
+  min-width: 120px;
+  flex: 1 1 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acp-row-meta { color: var(--dsw-alias-label-secondary, #777); white-space: nowrap; }
+.acp-link {
+  appearance: none;
+  padding: 3px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-brand-primary, #4b7dec);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.acp-link:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary, #4b7bec); border-radius: 4px; }
+.acp-notice {
+  margin: 10px 0 0;
+  color: var(--dsw-alias-state-error-primary, #c33);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.acp-foot {
+  margin: 12px 0 0;
+  color: var(--dsw-alias-label-secondary, #777);
+  font-size: 11px;
+  line-height: 1.6;
+}
+`;
+
+    /**
+     * The Agent 公司 entry inside Settings → Plugins → Agent 公司. It is a real
+     * usage panel, not just documentation: start a team Session, jump to the
+     * rule page, or reopen a Session that currently has a team.
+     */
+    function AgentCompanyUsagePanel(props) {
+      const useSessions = typeof props.useSessions === "function"
+        ? props.useSessions
+        : (selector) => selector(undefined);
+      const sessionsState = useSessions((state) => state);
+      const [busy, setBusy] = React.useState(false);
+      const [notice, setNotice] = React.useState("");
+
+      const ids = sessionsState && Array.isArray(sessionsState.ids) ? sessionsState.ids : [];
+      const teams = [];
+      for (const id of ids) {
+        const snapshot = sessionsState.projectionsBySession
+          ? sessionsState.projectionsBySession[id]
+          : undefined;
+        const catalog = snapshot && snapshot.values ? snapshot.values.subagentCatalog : undefined;
+        if (!Array.isArray(catalog) || catalog.length === 0) continue;
+        let running = 0;
+        for (const entry of catalog) {
+          const summary = sessionsState.byId ? sessionsState.byId[entry.id] : undefined;
+          if (summary && summary.running) running += 1;
+        }
+        const summary = sessionsState.byId ? sessionsState.byId[id] : undefined;
+        teams.push({
+          id,
+          title: summary && summary.displayTitle ? summary.displayTitle : "未命名会话",
+          count: catalog.length,
+          running,
+        });
+      }
+
+      const startTeam = async () => {
+        setNotice("");
+        setBusy(true);
+        try {
+          if (!panelCtx || !panelCtx.uiWorkspace || typeof panelCtx.uiWorkspace.startSession !== "function") {
+            throw new Error("当前界面不支持从插件页新开会话。");
+          }
+          await panelCtx.uiWorkspace.startSession(undefined, { agentPreset: "company-lead" });
+        } catch (error) {
+          setNotice("没能打开新会话：" + String((error && error.message) || error));
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      const openRulePage = () => {
+        try {
+          if (panelCtx && panelCtx.layout && typeof panelCtx.layout.selectPanel === "function") {
+            panelCtx.layout.selectPanel(PANEL_ID);
+          }
+        } catch {
+          // The same page is always available from the sidebar.
+        }
+      };
+
+      const openSession = (id) => {
+        try {
+          if (panelCtx && panelCtx.uiWorkspace && typeof panelCtx.uiWorkspace.openSession === "function") {
+            panelCtx.uiWorkspace.openSession(id);
+          }
+        } catch {
+          // The Session is also reachable from the sidebar.
+        }
+      };
+
+      return h(
+        React.Fragment,
+        null,
+        h("style", null, USAGE_CSS),
+        h(
+          "section",
+          { className: "acp", "data-agent-company-usage": "true", "aria-label": "直接用 Agent 团队" },
+          h(
+            "div",
+            { className: "acp-head" },
+            h(
+              "div",
+              null,
+              h("div", { className: "acp-eyebrow" }, "AGENT COMPANY · 已安装"),
+              h("h3", { className: "acp-title" }, "直接用 Agent 团队"),
+              h(
+                "p",
+                { className: "acp-lead" },
+                "点下面的按钮，用「公司团队 · 总负责人」预设新建一个会话；说出目标后，Lead 会建共享任务并派子智能体。打开任意团队会话后，标题栏会显示「团队 N 人 · M 运行中」。",
+              ),
+            ),
+            h("span", { className: "acp-pill" }, "Agent Teams 自动开启"),
+          ),
+          h(
+            "div",
+            { className: "acp-roles", "aria-label": "角色预设" },
+            h("span", { className: "acp-role" }, h("b", null, "总负责人"), " company-lead · L1 上限"),
+            h("span", { className: "acp-role" }, h("b", null, "主管"), " company-manager · L1 上限"),
+            h("span", { className: "acp-role" }, h("b", null, "专员"), " company-worker · L1 上限"),
+            h("span", { className: "acp-role" }, h("b", null, "调研员"), " company-analyst · L0 只读"),
+          ),
+          h(
+            "div",
+            { className: "acp-actions" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "acp-btn acp-btn-primary",
+                onClick: startTeam,
+                disabled: busy,
+                "aria-busy": busy ? "true" : "false",
+              },
+              busy ? "正在打开…" : "新建总负责人会话",
+            ),
+            h(
+              "button",
+              { type: "button", className: "acp-btn acp-btn-ghost", onClick: openRulePage },
+              "打开 Agent 团队规则页",
+            ),
+          ),
+          notice
+            ? h("p", { className: "acp-notice", role: "alert", "aria-live": "assertive" }, notice)
+            : null,
+          teams.length > 0
+            ? h(
+                "div",
+                { className: "acp-current" },
+                h("div", { className: "acp-current-title" }, "当前有团队的会话"),
+                teams.slice(0, 5).map((team) =>
+                  h(
+                    "div",
+                    { className: "acp-row", key: team.id },
+                    h("span", { className: "acp-row-title", title: team.title }, team.title),
+                    h(
+                      "span",
+                      { className: "acp-row-meta" },
+                      "团队 " + team.count + " 人" +
+                        (team.running ? " · " + team.running + " 运行中" : ""),
+                    ),
+                    h(
+                      "button",
+                      { type: "button", className: "acp-link", onClick: () => openSession(team.id) },
+                      "打开",
+                    ),
+                  ),
+                ),
+                teams.length > 5
+                  ? h("div", { className: "acp-row-meta" }, "还有 " + (teams.length - 5) + " 个会话")
+                  : null,
+              )
+            : null,
+          h(
+            "p",
+            { className: "acp-foot" },
+            "会新建在当前/最近使用的工作区。需要详细组织图与 AOS 安全等级说明，可打开左侧栏的「Agent 团队」。",
+          ),
+        ),
+      );
+    }
+
+    function AgentCompanyPluginPage(props) {
+      if (props.view === "summary") return null;
+      return h(AgentCompanyUsagePanel, props);
+    }
+
     let panelCtx = null;
 
     function showStartError(root, error) {
@@ -1033,7 +1336,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ["slots", "uiWorkspace"],
+      inject: ["slots", "uiWorkspace", "layout"],
       apply(ctx) {
         panelCtx = ctx;
         ctx.slots.inject("sidebar.panellist", () =>
@@ -1049,6 +1352,12 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             { name: "conversation.session.header.utilities", id: "agent-company-team", order: 0 },
             TeamHeaderIndicator,
+          ),
+        );
+        ctx.slots.inject("plugins.bundle.config", () =>
+          ctx.slots.register(
+            { name: "plugins.bundle.config", key: "@local/dsh-agent-company" },
+            AgentCompanyPluginPage,
           ),
         );
       },
