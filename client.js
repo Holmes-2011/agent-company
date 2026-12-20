@@ -1478,8 +1478,26 @@ window.__ModuleLoader__.load({
           }
         };
 
+        const onKeyDown = (event) => {
+          if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
+          const target = event.target;
+          if (!target || !target.hasAttribute || !target.hasAttribute("data-ac-goal")) return;
+          event.preventDefault();
+          const submit = root.querySelector("[data-ac-goal-submit]");
+          if (submit && typeof submit.click === "function") submit.click();
+        };
+
+        const goalField = root.querySelector("[data-ac-goal]");
+        if (goalField && typeof goalField.focus === "function") {
+          goalField.focus({ preventScroll: false });
+        }
+
         root.addEventListener("click", onClick);
-        return () => root.removeEventListener("click", onClick);
+        root.addEventListener("keydown", onKeyDown);
+        return () => {
+          root.removeEventListener("click", onClick);
+          root.removeEventListener("keydown", onKeyDown);
+        };
       }, []);
 
       return h("div", {
