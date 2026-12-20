@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Agent 公司",
+    "description": "侧栏里的 Agent 团队第一代试验品：组织图、AOS 四级权限、上下文预算，一键用总负责人预设开团；内置四个公司制 Agent 预设与自动组队。",
+    "detail": "docs/DETAIL.md"
+  }
+}
