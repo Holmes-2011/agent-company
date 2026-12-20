@@ -870,6 +870,104 @@ window.__ModuleLoader__.load({
       );
     }
 
+    const TEAM_INDICATOR_CSS = `
+@keyframes ac-team-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.86); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.ac-team-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+.ac-team-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #39b76a;
+  opacity: 0.55;
+}
+.ac-team-badge[data-running="true"] .ac-team-dot {
+  opacity: 1;
+  animation: ac-team-pulse 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-team-badge[data-running="true"] .ac-team-dot { animation: none; }
+}
+`;
+
+    /**
+     * A live, visible signal in the Session header whenever the current
+     * Session has subagents. Reads the same subagentCatalog projection that
+     * DSH's own 子智能体 panel uses; no extra host route or polling.
+     */
+    function TeamHeaderIndicator(props) {
+      const sessionId = props.sessionId;
+      const sessionsState = props.useSessions((state) => state);
+      const snapshot = sessionsState && sessionsState.projectionsBySession
+        ? sessionsState.projectionsBySession[sessionId]
+        : undefined;
+      const catalog = snapshot && snapshot.values ? snapshot.values.subagentCatalog : undefined;
+
+      React.useEffect(() => {
+        try {
+          const sessions = panelCtx && panelCtx.sessions;
+          if (sessions && typeof sessions.refreshProjections === "function") {
+            Promise.resolve(sessions.refreshProjections(sessionId)).catch(() => {});
+          }
+        } catch {
+          // A refresh failure must not break the Session header.
+        }
+      }, [sessionId]);
+
+      if (!Array.isArray(catalog) || catalog.length === 0) return null;
+
+      const rows = catalog.map((entry) => {
+        const summary = sessionsState.byId ? sessionsState.byId[entry.id] : undefined;
+        return {
+          name: entry.name || entry.label || "agent",
+          running: Boolean(summary && summary.running),
+        };
+      });
+      const running = rows.filter((row) => row.running).length;
+      const detail = rows
+        .map((row) => row.name + (row.running ? "（运行中）" : ""))
+        .join("、");
+      const label =
+        "Agent 团队：" + rows.length + " 名子智能体" +
+        (running ? "，" + running + " 名运行中" : "") +
+        "。" + detail + "。在会话面板的「子智能体」分栏可查看或打开。";
+
+      return h(
+        React.Fragment,
+        null,
+        h("style", null, TEAM_INDICATOR_CSS),
+        h(
+          "span",
+          {
+            className: "ac-team-badge",
+            title: label,
+            "aria-label": label,
+            "data-running": running > 0 ? "true" : "false",
+            "data-agent-company-team": "true",
+          },
+          h("span", { className: "ac-team-dot", "aria-hidden": true }),
+          h("span", null, "团队 " + rows.length + " 人" + (running ? " · " + running + " 运行中" : "")),
+        ),
+      );
+    }
+
     let panelCtx = null;
 
     function showStartError(root, error) {
@@ -946,6 +1044,12 @@ window.__ModuleLoader__.load({
         );
         ctx.slots.inject("main", () =>
           ctx.slots.register({ name: "main", key: PANEL_ID }, AgentCompanyPanel),
+        );
+        ctx.slots.inject("conversation.session.header.utilities", () =>
+          ctx.slots.register(
+            { name: "conversation.session.header.utilities", id: "agent-company-team", order: 0 },
+            TeamHeaderIndicator,
+          ),
         );
       },
     };
