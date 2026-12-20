@@ -195,6 +195,47 @@ window.__ModuleLoader__.load({
   font-size: 12px;
   line-height: 1.5;
 }
+.ac-launch {
+  max-width: 760px;
+  margin-top: 26px;
+}
+.ac-launch-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ac-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.ac-launch-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  padding: 13px 15px;
+  border: 1px solid rgba(16, 24, 19, 0.18);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.58);
+  color: var(--ac-ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  outline: none;
+}
+.ac-launch-input:focus {
+  border-color: var(--ac-ink);
+  box-shadow: 0 0 0 3px rgba(16, 24, 19, 0.07);
+}
+.ac-launch-input::placeholder { color: var(--ac-muted); opacity: 0.9; }
+.ac-launch .ac-cta-row { margin-top: 10px; }
+.ac-btn--ghost {
+  padding: 10px 16px;
+  border: 1px solid var(--ac-line);
+  background: transparent;
+  color: var(--ac-ink-soft);
+}
+.ac-btn--ghost:hover { background: rgba(16, 24, 19, 0.04); }
 .ac-error {
   margin: 10px 0 0;
   padding: 12px 16px;
@@ -636,12 +677,17 @@ window.__ModuleLoader__.load({
       一个 AI 管其余 AI：总负责人定目标、分工、验收；下属在干净上下文里执行。
       工作单下行，结论上行；详细证据落盘，风险按 AOS 安全等级处置。
     </p>
-    <div class="ac-cta-row">
-      <button type="button" class="ac-btn ac-btn--dark" data-ac-start>
-        新建总负责人会话
-        <span class="ac-btn-arrow" aria-hidden="true">→</span>
-      </button>
-      <p class="ac-cta-note">会在当前工作区新开一个「公司团队 · 总负责人」会话；发第一句目标后 Lead 才会招募成员。L2 需你当次确认，L3 直接拒绝。</p>
+    <div class="ac-launch">
+      <label class="ac-launch-label" for="ac-goal">你想让团队做什么？</label>
+      <textarea id="ac-goal" class="ac-launch-input" data-ac-goal rows="2" placeholder="一句话写清目标、要的产物和验收方式。例如：比较三套深圳周末两日游方案，写一份取舍清晰的推荐。"></textarea>
+      <div class="ac-cta-row">
+        <button type="button" class="ac-btn ac-btn--dark" data-ac-goal-submit>
+          用这个目标开团
+          <span class="ac-btn-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="ac-btn ac-btn--ghost" data-ac-start>空白新建总负责人会话</button>
+        <p class="ac-cta-note">点击后会在当前工作区打开「公司团队 · 总负责人」会话，并把目标预填到输入框；按回车发送，Lead 就开始派活。L2 需你当次确认，L3 直接拒绝。</p>
+      </div>
     </div>
     <p class="ac-error" data-ac-error hidden role="alert" aria-live="assertive"></p>
     <div class="ac-hero-stats" aria-label="摘要">
@@ -1005,6 +1051,33 @@ window.__ModuleLoader__.load({
   font-size: 12px;
   line-height: 1.65;
 }
+.acp-label {
+  display: block;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.acp-goal {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 68px;
+  margin-top: 6px;
+  resize: vertical;
+  padding: 9px 11px;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.4));
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base, transparent);
+  color: var(--dsw-alias-label-primary, inherit);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.acp-goal:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary, #4b7bec);
+  outline-offset: 1px;
+}
+.acp-goal::placeholder { color: var(--dsw-alias-label-secondary, #777); }
 .acp-pill {
   flex: none;
   padding: 4px 9px;
@@ -1118,6 +1191,7 @@ window.__ModuleLoader__.load({
       const sessionsState = useSessions((state) => state);
       const [busy, setBusy] = React.useState(false);
       const [notice, setNotice] = React.useState("");
+      const [goal, setGoal] = React.useState("");
 
       const ids = sessionsState && Array.isArray(sessionsState.ids) ? sessionsState.ids : [];
       const teams = [];
@@ -1141,19 +1215,34 @@ window.__ModuleLoader__.load({
         });
       }
 
-      const startTeam = async () => {
+      const startTeam = async (goalText) => {
         setNotice("");
         setBusy(true);
         try {
           if (!panelCtx || !panelCtx.uiWorkspace || typeof panelCtx.uiWorkspace.startSession !== "function") {
             throw new Error("当前界面不支持从插件页新开会话。");
           }
-          await panelCtx.uiWorkspace.startSession(undefined, { agentPreset: "company-lead" });
+          const prompt = String(goalText || "").trim();
+          const options = { agentPreset: "company-lead" };
+          if (prompt) {
+            options.prompt = prompt;
+            options.whenDraftExists = "replace";
+          }
+          await panelCtx.uiWorkspace.startSession(undefined, options);
         } catch (error) {
           setNotice("没能打开新会话：" + String((error && error.message) || error));
         } finally {
           setBusy(false);
         }
+      };
+
+      const submitGoal = () => {
+        const prompt = goal.trim();
+        if (!prompt) {
+          setNotice("先写一句你想让团队做什么。");
+          return;
+        }
+        startTeam(prompt);
       };
 
       const openRulePage = () => {
@@ -1188,7 +1277,7 @@ window.__ModuleLoader__.load({
               h(
                 "p",
                 { className: "acp-lead" },
-                "点下面的按钮，用「公司团队 · 总负责人」预设新建一个会话；说出目标后，Lead 会建共享任务并派子智能体。打开任意团队会话后，标题栏会显示「团队 N 人 · M 运行中」。",
+                "写一句目标，点「用这个目标开团」，会直接用「公司团队 · 总负责人」预设打开会话，并把目标预填到输入框。按回车发送后，Lead 就会建共享任务并派子智能体。",
               ),
             ),
             h("span", { className: "acp-pill" }, "Agent Teams 自动开启"),
@@ -1201,6 +1290,21 @@ window.__ModuleLoader__.load({
             h("span", { className: "acp-role" }, h("b", null, "专员"), " company-worker · L1 上限"),
             h("span", { className: "acp-role" }, h("b", null, "调研员"), " company-analyst · L0 只读"),
           ),
+          h("label", { className: "acp-label", htmlFor: "agent-company-goal-field" }, "你想让团队做什么？"),
+          h("textarea", {
+            id: "agent-company-goal-field",
+            className: "acp-goal",
+            rows: 2,
+            value: goal,
+            placeholder: "一句话写清目标、要的产物和验收方式。",
+            onChange: (event) => setGoal(event.target.value),
+            onKeyDown: (event) => {
+              if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                event.preventDefault();
+                if (!busy) submitGoal();
+              }
+            },
+          }),
           h(
             "div",
             { className: "acp-actions" },
@@ -1209,11 +1313,11 @@ window.__ModuleLoader__.load({
               {
                 type: "button",
                 className: "acp-btn acp-btn-primary",
-                onClick: startTeam,
+                onClick: submitGoal,
                 disabled: busy,
                 "aria-busy": busy ? "true" : "false",
               },
-              busy ? "正在打开…" : "新建总负责人会话",
+              busy ? "正在开团…" : "用这个目标开团",
             ),
             h(
               "button",
@@ -1329,7 +1433,7 @@ window.__ModuleLoader__.load({
         if (!root) return undefined;
 
         const onClick = async (event) => {
-          const target = event.target && event.target.closest ? event.target.closest("[data-ac-start], [data-ac-goto]") : null;
+          const target = event.target && event.target.closest ? event.target.closest("[data-ac-start], [data-ac-goto], [data-ac-goal-submit]") : null;
           if (!target || !root.contains(target)) return;
 
           const goto = target.getAttribute("data-ac-goto");
@@ -1341,7 +1445,19 @@ window.__ModuleLoader__.load({
             return;
           }
 
+          const isGoal = target.hasAttribute("data-ac-goal-submit");
+          const goalField = isGoal ? root.querySelector("[data-ac-goal]") : null;
+          const goal = goalField ? goalField.value.trim() : "";
           clearStartError(root);
+          if (isGoal && !goal) {
+            const errorNode = root.querySelector("[data-ac-error]");
+            if (errorNode) {
+              errorNode.hidden = false;
+              errorNode.textContent = "先写一句你想让团队做什么。";
+            }
+            if (goalField && typeof goalField.focus === "function") goalField.focus();
+            return;
+          }
           if (target.getAttribute("aria-busy") === "true") return;
           if (!panelCtx || typeof panelCtx.uiWorkspace.startSession !== "function") {
             showStartError(root, "当前界面不支持从插件里新开会话。");
@@ -1349,7 +1465,12 @@ window.__ModuleLoader__.load({
           }
           target.setAttribute("aria-busy", "true");
           try {
-            await panelCtx.uiWorkspace.startSession(undefined, { agentPreset: "company-lead" });
+            const options = { agentPreset: "company-lead" };
+            if (isGoal) {
+              options.prompt = goal;
+              options.whenDraftExists = "replace";
+            }
+            await panelCtx.uiWorkspace.startSession(undefined, options);
           } catch (error) {
             showStartError(root, error);
           } finally {
