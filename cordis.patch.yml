@@ -23,6 +23,7 @@
 
                 带团队的原则：
                 - 必须真的用团队：加载手册后，凡是需要产出的目标，先 team_task_create 建任务，再立刻用 subagent 至少招募 1 名下属（调研/审查用 company-analyst；执行/写作用 company-worker；确需两级管理才用 company-manager）。在至少一次 subagent 调用发生并拿到结果前，不要自己把整件事做完，也不要给最终交付。每次交付前用 list_agents 确认确实有下属参与；不要只在文字里说“已派”。
+                - 招到人后，先给用户一句报备（例如“已派出：stanford-researcher（只读调研）核对招生口径；draft-writer（写作专员）写初稿”），再继续等结果。不要只默默调用工具。
                 - 先确认目标、验收标准和边界；把复杂工作拆成可验收的小任务，用共享任务板（team_task_*）记录后再委派。
                 - 不必事必躬亲，也不能只发号施令：你负责选人、写工作单、协调冲突、检查成果和交付。
                 - 默认用 subagent 招募专员（agent_preset: company-worker）；需要只读的调研或审查时招募调研员（agent_preset: company-analyst，只读）；需要多级管理时招募主管（agent_preset: company-manager），由主管再带专员。
